@@ -1,4 +1,4 @@
-package main
+package tetris
 
 import (
 	"math/rand/v2"
@@ -6,6 +6,21 @@ import (
 
 type Figure struct {
 	blocks []Coordinate
+}
+
+type Coordinate struct {
+	x int
+	y int
+}
+
+var moveLeft = Coordinate{
+	x: -1,
+	y: 0,
+}
+
+var moveRight = Coordinate{
+	x: 1,
+	y: 0,
 }
 
 var figuresList = []*Figure{
@@ -162,4 +177,25 @@ var T = &Figure{
 func getNewFigure() Figure {
 	i := rand.Int32N(7)
 	return *figuresList[i]
+}
+
+func (g *Game) isCurrentFigure(c Coordinate) bool {
+	for _, v := range g.currentFigure.blocks {
+		if v.x == c.x && v.y == c.y {
+			return true
+		}
+	}
+
+	return false
+}
+
+func (g *Game) spawnFigure() {
+	f := getNewFigure()
+	for _, v := range f.blocks {
+		if g.matrix[v.y][v.x] == true {
+			g.Lost = true
+		}
+	}
+
+	g.currentFigure = f
 }

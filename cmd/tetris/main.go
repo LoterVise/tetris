@@ -3,6 +3,7 @@ package main
 import (
 	"fmt"
 	"os"
+	tetris "tetris/internal/game"
 
 	"golang.org/x/term"
 )
@@ -16,19 +17,19 @@ func main() {
 
 	defer term.Restore(fd, oldState)
 
-	g := StartGame()
-	defer g.frameTicker.Stop()
-	defer g.fallTicker.Stop()
+	g := tetris.StartGame()
+	defer g.FrameTicker.Stop()
+	defer g.FallTicker.Stop()
 
-	for !g.lost {
+	for !g.Lost {
 		select {
-		case <-g.frameTicker.C:
+		case <-g.FrameTicker.C:
 			g.Draw()
 			g.GameOver()
-		case <-g.fallTicker.C:
+		case <-g.FallTicker.C:
 			g.Falling()
-		case key := <-g.inputChan:
-			g.readUserInput(key)
+		case key := <-g.InputChan:
+			g.ReadUserInput(key)
 		}
 	}
 
